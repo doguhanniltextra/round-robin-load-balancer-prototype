@@ -1,0 +1,72 @@
+version: "3.9"
+
+networks:
+  proxy-net:
+    driver: bridge
+
+services:
+  # ─────────────────────────────────────────
+  # BACKEND SERVİSLERİ
+  # ─────────────────────────────────────────
+  backend-a:
+    build:
+      context: ./backend
+    container_name: backend-a
+    environment:
+      BACKEND_NAME: "Backend A 🔴"
+      BACKEND_COLOR: "#e74c3c"
+      PORT: "9001"
+    expose:
+      - "9001"
+    networks:
+      - proxy-net
+
+  backend-b:
+    build:
+      context: ./backend
+    container_name: backend-b
+    environment:
+      BACKEND_NAME: "Backend B 🟢"
+      BACKEND_COLOR: "#2ecc71"
+      PORT: "9002"
+    expose:
+      - "9002"
+    networks:
+      - proxy-net
+
+  backend-c:
+    build:
+      context: ./backend
+    container_name: backend-c
+    environment:
+      BACKEND_NAME: "Backend C 🔵"
+      BACKEND_COLOR: "#3498db"
+      PORT: "9003"
+    expose:
+      - "9003"
+    networks:
+      - proxy-net
+
+  # ─────────────────────────────────────────
+  # REVERSE PROXY
+  # Client → Reverse Proxy → Backend A/B/C
+  # Backend'ler dışarıya kapalı! Sadece proxy erişebilir.
+  # ─────────────────────────────────────────
+  reverse-proxy:
+    build:
+      context: ./reverse-proxy
+    container_name: reverse-proxy
+    environment:
+      BACKENDS: "http://backend-a:9001,http://backend-b:9002,http://backend-c:9003"
+      HEALTH_INTERVAL: "5s"
+      PORT: "8080"
+    ports:
+      - "8080:8080"   # HTTP
+      - "8443:8443"   # HTTPS (TLS termination)
+    depends_on:
+      - backend-a
+      - backend-b
+      - backend-c
+    networks:
+      - proxy-net
+

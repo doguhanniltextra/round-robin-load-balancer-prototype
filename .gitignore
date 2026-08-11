@@ -1,0 +1,20 @@
+# Binaries
+reverse-proxy/reverse-proxy
+backend/backend
+
+# Go build cache
+*.exe
+*.out
+
+# Environment files
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
